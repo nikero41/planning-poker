@@ -16,6 +16,7 @@ export const PasteFromClipboardButton = ({
 
 	return (
 		<Button
+			type="button"
 			variant="secondary"
 			className="w-full"
 			disabled={loading}
