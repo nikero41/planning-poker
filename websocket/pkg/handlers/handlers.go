@@ -67,7 +67,7 @@ func UserVoted(w http.ResponseWriter, r *http.Request) {
 	var body struct {
 		MemberID string `json:"memberId" validate:"required,uuid"`
 		StoryID  string `json:"storyId" validate:"required,uuid"`
-		Vote     *int   `json:"vote" validate:"gte=0,lte=89"` // TODO: make nil pass validation
+		Vote     *int   `json:"vote" validate:"omitempty,gte=0,lte=89"`
 	}
 	err := json.NewDecoder(r.Body).Decode(&body)
 	fmt.Println("🪚 body:", body.MemberID)
