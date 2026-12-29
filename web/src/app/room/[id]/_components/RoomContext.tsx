@@ -64,7 +64,7 @@ export const RoomProvider = ({
 			vote => vote.memberId === currentUser.id,
 		);
 		if (!userVote) return null;
-		return userVote.vote ? +userVote.vote : "?";
+		return userVote.vote ?? "?";
 	});
 	const [isLiveUpdating, setIsLiveUpdating] = useState(false);
 
@@ -77,7 +77,7 @@ export const RoomProvider = ({
 			setSelectedCard(null);
 			return;
 		}
-		setSelectedCard(userVote.vote != null ? +userVote.vote : "?");
+		setSelectedCard(userVote.vote ?? "?");
 	}, [stories, activeStoryIndex, currentUser.id]);
 
 	const selectCard = useCallback(
