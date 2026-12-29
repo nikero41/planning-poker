@@ -6,6 +6,7 @@ import {
 	useContext,
 	useEffect,
 	useMemo,
+	useRef,
 	useState,
 	type PropsWithChildren,
 } from "react";
@@ -32,6 +33,7 @@ interface RoomContextData {
 	selectCard: (card: number | "?" | null) => void;
 	completeStory: () => void;
 	isLiveUpdating: boolean;
+	hasNextStory: boolean;
 	nextStory: () => void;
 }
 
@@ -115,13 +117,18 @@ export const RoomProvider = ({
 		},
 	);
 
+	const hasNextStory = activeStoryIndex < stories.length - 1;
 	const nextStory = useCallback(() => {
-		if (readyState !== ReadyState.OPEN) return;
+		if (!hasNextStory || readyState !== ReadyState.OPEN) return;
 		sendJsonMessage({ action: "next_story" });
-	}, [sendJsonMessage, readyState]);
+	}, [hasNextStory, sendJsonMessage, readyState]);
 
+	const lastHandledMessage = useRef<unknown>(null);
 	useEffect(() => {
-		if (!lastJsonMessage) return;
+		if (!lastJsonMessage || lastJsonMessage === lastHandledMessage.current)
+			return;
+		lastHandledMessage.current = lastJsonMessage;
+
 		const data = WsEventSchema.parse(lastJsonMessage);
 		switch (data.action) {
 			case "self_voted": {
@@ -216,12 +223,13 @@ export const RoomProvider = ({
 				break;
 			}
 			case "next_story": {
+				if (!hasNextStory) return;
 				setActiveStoryIndex(prevIndex => prevIndex + 1);
 				toast("Moving to next story");
 				break;
 			}
 		}
-	}, [lastJsonMessage, currentUser.id]);
+	}, [lastJsonMessage, currentUser.id, hasNextStory]);
 
 	const changeActiveStory = useCallback(
 		(storyId: Story["id"]) => {
@@ -244,6 +252,7 @@ export const RoomProvider = ({
 			selectCard,
 			completeStory,
 			isLiveUpdating,
+			hasNextStory,
 			nextStory,
 		};
 	}, [
@@ -256,6 +265,7 @@ export const RoomProvider = ({
 		selectCard,
 		completeStory,
 		isLiveUpdating,
+		hasNextStory,
 		nextStory,
 	]);
 
