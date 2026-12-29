@@ -96,27 +96,26 @@ const AddStory = ({ onComplete }: { onComplete: () => void }) => {
 		register,
 		handleSubmit,
 		formState: { isValid, isSubmitting, errors },
-		setError,
 		reset,
 	} = useForm({
 		resolver: zodResolver(AddStorySchema),
 	});
 
 	const handleAddStory = handleSubmit(async data => {
+		const id = toast.loading("Adding story...");
 		try {
-			const result = await toast
-				.promise(addStoryAction({ ...data, roomId: room.id }), {
-					loading: "Adding story...",
-					success: "Story added successfully",
-					error: "Error adding story",
-				})
-				.unwrap();
-			if (result) toast.error(result.error);
+			const result = await addStoryAction({ ...data, roomId: room.id });
+			if (result) {
+				toast.error(result.error, { id });
+				return;
+			}
+
+			toast.success("Story added successfully", { id });
 			reset();
 			onComplete();
 		} catch (error) {
-			console.error("[CREATE_ROOM:SUBMIT]", error);
-			setError("root", { message: "Internal server error" });
+			console.error("[ADD_STORY:SUBMIT]", error);
+			toast.error("Error adding story", { id });
 		}
 	});
 
