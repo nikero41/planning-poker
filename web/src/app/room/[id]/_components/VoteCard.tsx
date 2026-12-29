@@ -12,8 +12,14 @@ import { toast } from "sonner";
 const CARD_VALUES = [0, 1, 2, 3, 5, 8, 13, 21, 34, 55, 89, "?"] as const;
 
 export const VoteCard = () => {
-	const { activeStory, selectedCard, selectCard, completeStory, nextStory } =
-		useRoom();
+	const {
+		activeStory,
+		selectedCard,
+		selectCard,
+		completeStory,
+		hasNextStory,
+		nextStory,
+	} = useRoom();
 	const showVotes = activeStory.isCompleted;
 
 	return (
@@ -85,7 +91,7 @@ export const VoteCard = () => {
 					<Button
 						variant="outline"
 						onClick={nextStory}
-						disabled={!activeStory.isCompleted}
+						disabled={!activeStory.isCompleted || !hasNextStory}
 					>
 						Next story
 						<ArrowRightIcon className="ml-2 h-5 w-5" />
