@@ -101,14 +101,11 @@ export const VoteCard = () => {
 const Summary = () => {
 	const { activeStory } = useRoom();
 
-	const calculateAverage = () => {
-		const numericVotes = activeStory.votes.reduce((acc, { vote }) => {
-			if (vote == null) return acc;
-			if (isNaN(+vote)) return acc;
-			acc.push(+vote);
-			return acc;
-		}, [] as number[]);
+	const numericVotes = activeStory.votes
+		.map(({ vote }) => vote)
+		.filter(vote => vote != null);
 
+	const calculateAverage = () => {
 		if (numericVotes.length === 0) return "N/A";
 
 		const sum = numericVotes.reduce((acc, vote) => acc + vote, 0);
@@ -116,26 +113,9 @@ const Summary = () => {
 	};
 
 	const calculateDifference = () => {
-		const votes = activeStory.votes.map(({ vote }) => vote);
+		if (numericVotes.length === 0) return "N/A";
 
-		if (votes.length === 0) return "N/A";
-
-		const { min, max } = votes.reduce(
-			(acc, vote) => {
-				if (vote == null) return acc;
-
-				const voteNumber = +vote;
-				if (isNaN(voteNumber)) return acc;
-
-				if (voteNumber < acc.min) acc.min = voteNumber;
-				if (voteNumber > acc.max) acc.max = voteNumber;
-
-				return acc;
-			},
-			{ min: Infinity, max: -Infinity },
-		);
-
-		return max - min;
+		return Math.max(...numericVotes) - Math.min(...numericVotes);
 	};
 
 	return (
