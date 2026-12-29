@@ -128,8 +128,11 @@ export const CreateRoomForm = ({
 								<PasteFromClipboardButton
 									loading={isPending}
 									addStory={title => {
+										const trimmedTitle = title.trim();
+										if (!trimmedTitle) return;
+
 										startTransition(() => {
-											append({ title, description: "" });
+											append({ title: trimmedTitle, description: "" });
 										});
 									}}
 								/>
