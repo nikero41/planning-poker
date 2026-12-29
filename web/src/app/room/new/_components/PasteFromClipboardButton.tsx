@@ -1,5 +1,7 @@
 "use client";
 
+import { toast } from "sonner";
+
 import { Button } from "@/components/ui/Button";
 
 export const PasteFromClipboardButton = ({
@@ -10,7 +12,16 @@ export const PasteFromClipboardButton = ({
 	loading: boolean;
 }) => {
 	const handlePasteFromClipboard = async () => {
-		const result = await navigator.clipboard.readText();
+		let result: string;
+		try {
+			result = await navigator.clipboard.readText();
+		} catch {
+			toast.error(
+				"Unable to read the clipboard. Check your browser permissions.",
+			);
+			return;
+		}
+
 		result.split("\n").forEach(addStory);
 	};
 
