@@ -135,6 +135,7 @@ export const CreateRoomForm = ({
 								/>
 
 								<Button
+									type="button"
 									variant="secondary"
 									onClick={() => append({ title: "", description: "" })}
 									className="w-full"
@@ -181,6 +182,7 @@ export const StoryInput = ({
 
 				{showDeleteButton && (
 					<Button
+						type="button"
 						variant="ghost"
 						size="sm"
 						onClick={onRemove}
